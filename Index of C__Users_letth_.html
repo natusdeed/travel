@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<!-- saved from url=(0023)file:///C:/Users/letth/ -->
+<html dir="ltr" lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="color-scheme" content="light dark">
+<meta name="google" value="notranslate">
+
+<script>
+function addRow(name, url, isdir,
+    size, size_string, date_modified, date_modified_string) {
+  if (name == "." || name == "..")
+    return;
+
+  var root = document.location.pathname;
+  if (root.substr(-1) !== "/")
+    root += "/";
+
+  var tbody = document.getElementById("tbody");
+  var row = document.createElement("tr");
+  var file_cell = document.createElement("td");
+  var link = document.createElement("a");
+
+  link.className = isdir ? "icon dir" : "icon file";
+
+  if (isdir) {
+    name = name + "/";
+    url = url + "/";
+    size = 0;
+    size_string = "";
+  } else {
+    link.draggable = "true";
+    link.addEventListener("dragstart", onDragStart, false);
+  }
+  link.innerText = name;
+  link.href = root + url;
+
+  file_cell.dataset.value = name;
+  file_cell.appendChild(link);
+
+  row.appendChild(file_cell);
+  row.appendChild(createCell(size, size_string));
+  row.appendChild(createCell(date_modified, date_modified_string));
+
+  tbody.appendChild(row);
+}
+
+function onDragStart(e) {
+  var el = e.srcElement;
+  var name = el.innerText.replace(":", "");
+  var download_url_data = "application/octet-stream:" + name + ":" + el.href;
+  e.dataTransfer.setData("DownloadURL", download_url_data);
+  e.dataTransfer.effectAllowed = "copy";
+}
+
+function createCell(value, text) {
+  var cell = document.createElement("td");
+  cell.setAttribute("class", "detailsColumn");
+  cell.dataset.value = value;
+  cell.innerText = text;
+  return cell;
+}
+
+function start(location) {
+  var header = document.getElementById("header");
+  header.innerText = header.innerText.replace("LOCATION", location);
+
+  document.getElementById("title").innerText = header.innerText;
+}
+
+function onHasParentDirectory() {
+  var box = document.getElementById("parentDirLinkBox");
+  box.style.display = "block";
+
+  var root = document.location.pathname;
+  if (!root.endsWith("/"))
+    root += "/";
+
+  var link = document.getElementById("parentDirLink");
+  link.href = root + "..";
+}
+
+function sortTable(column) {
+  var theader = document.getElementById("theader");
+  var oldOrder = theader.cells[column].dataset.order || '1';
+  oldOrder = parseInt(oldOrder, 10)
+  var newOrder = 0 - oldOrder;
+  theader.cells[column].dataset.order = newOrder;
+
+  var tbody = document.getElementById("tbody");
+  var rows = tbody.rows;
+  var list = [], i;
+  for (i = 0; i < rows.length; i++) {
+    list.push(rows[i]);
+  }
+
+  list.sort(function(row1, row2) {
+    var a = row1.cells[column].dataset.value;
+    var b = row2.cells[column].dataset.value;
+    if (column) {
+      a = parseInt(a, 10);
+      b = parseInt(b, 10);
+      return a > b ? newOrder : a < b ? oldOrder : 0;
+    }
+
+    // Column 0 is text.
+    if (a > b)
+      return newOrder;
+    if (a < b)
+      return oldOrder;
+    return 0;
+  });
+
+  // Appending an existing child again just moves it.
+  for (i = 0; i < list.length; i++) {
+    tbody.appendChild(list[i]);
+  }
+}
+
+// Add event handlers to column headers.
+function addHandlers(element, column) {
+  element.onclick = (e) => sortTable(column);
+  element.onkeydown = (e) => {
+    if (e.key == 'Enter' || e.key == ' ') {
+      sortTable(column);
+      e.preventDefault();
+    }
+  };
+}
+
+function onLoad() {
+  addHandlers(document.getElementById('nameColumnHeader'), 0);
+  addHandlers(document.getElementById('sizeColumnHeader'), 1);
+  addHandlers(document.getElementById('dateColumnHeader'), 2);
+}
+
+window.addEventListener('DOMContentLoaded', onLoad);
+</script>
+
+<style>
+
+  h1 {
+    border-bottom: 1px solid #c0c0c0;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    white-space: nowrap;
+  }
+
+  table {
+    border-collapse: collapse;
+  }
+
+  th {
+    cursor: pointer;
+  }
+
+  td.detailsColumn {
+    padding-inline-start: 2em;
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  a.icon {
+    padding-inline-start: 1.5em;
+    text-decoration: none;
+    user-select: auto;
+  }
+
+  a.icon:hover {
+    text-decoration: underline;
+  }
+
+  a.file {
+    background : url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAABnRSTlMAAAAAAABupgeRAAABEElEQVR42nRRx3HDMBC846AHZ7sP54BmWAyrsP588qnwlhqw/k4v5ZwWxM1hzmGRgV1cYqrRarXoH2w2m6qqiqKIR6cPtzc3xMSML2Te7XZZlnW7Pe/91/dX47WRBHuA9oyGmRknzGDjab1ePzw8bLfb6WRalmW4ip9FDVpYSWZgOp12Oh3nXJ7nxoJSGEciteP9y+fH52q1euv38WosqA6T2gGOT44vry7BEQtJkMAMMpa6JagAMcUfWYa4hkkzAc7fFlSjwqCoOUYAF5RjHZPVCFBOtSBGfgUDji3c3jpibeEMQhIMh8NwshqyRsBJgvF4jMs/YlVR5KhgNpuBLzk0OcUiR3CMhcPaOzsZiAAA/AjmaB3WZIkAAAAASUVORK5CYII=") left top no-repeat;
+  }
+
+  a.dir {
+    background : url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABt0lEQVR42oxStZoWQRCs2cXdHTLcHZ6EjAwnQWIkJyQlRt4Cd3d3d1n5d7q7ju1zv/q+mh6taQsk8fn29kPDRo87SDMQcNAUJgIQkBjdAoRKdXjm2mOH0AqS+PlkP8sfp0h93iu/PDji9s2FzSSJVg5ykZqWgfGRr9rAAAQiDFoB1OfyESZEB7iAI0lHwLREQBcQQKqo8p+gNUCguwCNAAUQAcFOb0NNGjT+BbUC2YsHZpWLhC6/m0chqIoM1LKbQIIBwlTQE1xAo9QDGDPYf6rkTpPc92gCUYVJAZjhyZltJ95f3zuvLYRGWWCUNkDL2333McBh4kaLlxg+aTmyL7c2xTjkN4Bt7oE3DBP/3SRz65R/bkmBRPGzcRNHYuzMjaj+fdnaFoJUEdTSXfaHbe7XNnMPyqryPcmfY+zURaAB7SHk9cXSH4fQ5rojgCAVIuqCNWgRhLYLhJB4k3iZfIPtnQiCpjAzeBIRXMA6emAqoEbQSoDdGxFUrxS1AYcpaNbBgyQBGJEOnYOeENKR/iAd1npusI4C75/c3539+nbUjOgZV5CkAU27df40lH+agUdIuA/EAgDmZnwZlhDc0wAAAABJRU5ErkJggg==") left top no-repeat;
+  }
+
+  a.up {
+    background : url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACM0lEQVR42myTA+w1RxRHz+zftmrbdlTbtq04qRGrCmvbDWp9tq3a7tPcub8mj9XZ3eHOGQdJAHw77/LbZuvnWy+c/CIAd+91CMf3bo+bgcBiBAGIZKXb19/zodsAkFT+3px+ssYfyHTQW5tr05dCOf3xN49KaVX9+2zy1dX4XMk+5JflN5MBPL30oVsvnvEyp+18Nt3ZAErQMSFOfelCFvw0HcUloDayljZkX+MmamTAMTe+d+ltZ+1wEaRAX/MAnkJdcujzZyErIiVSzCEvIiq4O83AG7LAkwsfIgAnbncag82jfPPdd9RQyhPkpNJvKJWQBKlYFmQA315n4YPNjwMAZYy0TgAweedLmLzTJSTLIxkWDaVCVfAbbiKjytgmm+EGpMBYW0WwwbZ7lL8anox/UxekaOW544HO0ANAshxuORT/RG5YSrjlwZ3lM955tlQqbtVMlWIhjwzkAVFB8Q9EAAA3AFJ+DR3DO/Pnd3NPi7H117rAzWjpEs8vfIqsGZpaweOfEAAFJKuM0v6kf2iC5pZ9+fmLSZfWBVaKfLLNOXj6lYY0V2lfyVCIsVzmcRV9Y0fx02eTaEwhl2PDrXcjFdYRAohQmS8QEFLCLKGYA0AeEakhCCFDXqxsE0AQACgAQp5w96o0lAXuNASeDKWIvADiHwigfBINpWKtAXJvCEKWgSJNbRvxf4SmrnKDpvZavePu1K/zu/due1X/6Nj90MBd/J2Cic7WjBp/jUdIuA8AUtd65M+PzXIAAAAASUVORK5CYII=") left top no-repeat;
+  }
+
+  html[dir=rtl] a {
+    background-position-x: right;
+  }
+
+  #parentDirLinkBox {
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+  }
+</style>
+
+<title id="title">Index of C:\Users\letth\</title>
+
+</head>
+
+<body>
+
+<h1 id="header">Index of C:\Users\letth\</h1>
+
+<div id="parentDirLinkBox" style="display: block;">
+  <a id="parentDirLink" class="icon up" href="file:///C:/Users/">
+    <span id="parentDirText">[parent directory]</span>
+  </a>
+</div>
+
+<table>
+  <thead>
+    <tr class="header" id="theader">
+      <th id="nameColumnHeader" tabindex="0" role="button">Name</th>
+      <th id="sizeColumnHeader" class="detailsColumn" tabindex="0" role="button">
+        Size
+      </th>
+      <th id="dateColumnHeader" class="detailsColumn" tabindex="0" role="button">
+        Date modified
+      </th>
+    </tr>
+  </thead>
+  <tbody id="tbody">
+  <tr><td data-value=".cursor/"><a class="icon dir" href="file:///C:/Users/letth/.cursor/">.cursor/</a></td><td class="detailsColumn" data-value="0"></td><td class="detailsColumn" data-value="1767115872">12/30/25, 11:31:12 AM</td></tr><tr><td data-value=".lmstudio/"><a class="icon dir" href="file:///C:/Users/letth/.lmstudio/">.lmstudio/</a></td><td class="detailsColumn" data-value="0"></td><td class="detailsColumn" data-value="1767560439">1/4/26, 3:00:39 PM</td></tr><tr><td data-value=".ms-ad/"><a class="icon dir" href="file:///C:/Users/letth/.ms-ad/">.ms-ad/</a></td><td class="detailsColumn" data-value="0"></td><td class="detailsColumn" data-value="1660013321">8/8/22, 9:48:41 PM</td></tr><tr><td data-value=".VirtualBox/"><a class="icon dir" href="file:///C:/Users/letth/.VirtualBox/">.VirtualBox/</a></td><td class="detailsColumn" data-value="0"></td><td class="detailsColumn" data-value="1758777759">9/25/25, 12:22:39 AM</td></tr><tr><td data-value=".vscode/"><a class="icon dir" href="file:///C:/Users/letth/.vscode/">.vscode/</a></td><td class="detailsColumn" data-value="0"></td><td class="detailsColumn" data-value="1673222280">1/8/23, 5:58:00 PM</td></tr><tr><td data-value="3D Objects/"><a class="icon dir" href="file:///C:/Users/letth/3D%20Objects/">3D Objects/</a></td><td class="detailsColumn" data-value="0"></td><td class="detailsColumn" data-value="1631841907">9/16/21, 8:25:07 PM</td></tr><tr><td data-value="AppData/"><a class="icon dir" href="file:///C:/Users/letth/AppData/">AppData/</a></td><td class="detailsColumn" data-value="0"></td><td class="detailsColumn" data-value="1729227671">10/18/24, 12:01:11 AM</td></tr><tr><td data-value="Application Data/"><a class="icon dir" href="file:///C:/Users/letth/Application%20Data/">Application Data/</a></td><td class="detailsColumn" data-value="0"></td><td class="detailsColumn" data-value="1729207386">10/17/24, 6:23:06 PM</td></tr><tr><td data-value="Contacts/"><a class="icon dir" href="file:///C:/Users/letth/Contacts/">Contacts/</a></td><td class="detailsColumn" data-value="0"></td><td class="detailsColumn" data-value="1729228034">10/18/24, 12:07:14 AM</td></tr><tr><td data-value="Cookies/"><a class="icon dir" href="file:///C:/Users/letth/Cookies/">Cookies/</a></td><td class="detailsColumn" data-value="0"></td><td class="detailsColumn" data-value="1729207386">10/17/24, 6:23:06 PM</td></tr><tr><td data-value="Creative Cloud Files Personal Account dontowingservices@gmail.com 0BBB246F6438F49B0A495E7F@AdobeID/"><a class="icon dir" href="file:///C:/Users/letth/Creative%20Cloud%20Files%20Personal%20Account%20dontowingservices@gmail.com%200BBB246F6438F49B0A495E7F@AdobeID/">Creative Cloud Files Personal Account dontowingservices@gmail.com 0BBB246F6438F49B0A495E7F@AdobeID/</a></td><td class="detailsColumn" data-value="0"></td><td class="detailsColumn" data-value="1753405777">7/24/25, 8:09:37 PM</td></tr><tr><td data-value="Desktop/"><a class="icon dir" href="file:///C:/Users/letth/Desktop/">Desktop/</a></td><td class="detailsColumn" data-value="0"></td><td class="detailsColumn" data-value="1729227675">10/18/24, 12:01:15 AM</td></tr><tr><td data-value="Documents/"><a class="icon dir" href="file:///C:/Users/letth/Documents/">Documents/</a></td><td class="detailsColumn" data-value="0"></td><td class="detailsColumn" data-value="1622848564">6/4/21, 6:16:04 PM</td></tr><tr><td data-value="don-devops/"><a class="icon dir" href="file:///C:/Users/letth/don-devops/">don-devops/</a></td><td class="detailsColumn" data-value="0"></td><td class="detailsColumn" data-value="1656446510">6/28/22, 3:01:50 PM</td></tr><tr><td data-value="Downloads/"><a class="icon dir" href="file:///C:/Users/letth/Downloads/">Downloads/</a></td><td class="detailsColumn" data-value="0"></td><td class="detailsColumn" data-value="1767560248">1/4/26, 2:57:28 PM</td></tr><tr><td data-value="Dropbox/"><a class="icon dir" href="file:///C:/Users/letth/Dropbox/">Dropbox/</a></td><td class="detailsColumn" data-value="0"></td><td class="detailsColumn" data-value="1647129932">3/12/22, 6:05:32 PM</td></tr><tr><td data-value="Favorites/"><a class="icon dir" href="file:///C:/Users/letth/Favorites/">Favorites/</a></td><td class="detailsColumn" data-value="0"></td><td class="detailsColumn" data-value="1729228034">10/18/24, 12:07:14 AM</td></tr><tr><td data-value="IntelGraphicsProfiles/"><a class="icon dir" href="file:///C:/Users/letth/IntelGraphicsProfiles/">IntelGraphicsProfiles/</a></td><td class="detailsColumn" data-value="0"></td><td class="detailsColumn" data-value="1767556139">1/4/26, 1:48:59 PM</td></tr><tr><td data-value="Links/"><a class="icon dir" href="file:///C:/Users/letth/Links/">Links/</a></td><td class="detailsColumn" data-value="0"></td><td class="detailsColumn" data-value="1729228034">10/18/24, 12:07:14 AM</td></tr><tr><td data-value="Local Settings/"><a class="icon dir" href="file:///C:/Users/letth/Local%20Settings/">Local Settings/</a></td><td class="detailsColumn" data-value="0"></td><td class="detailsColumn" data-value="1729207386">10/17/24, 6:23:06 PM</td></tr><tr><td data-value="Music/"><a class="icon dir" href="file:///C:/Users/letth/Music/">Music/</a></td><td class="detailsColumn" data-value="0"></td><td class="detailsColumn" data-value="1729228034">10/18/24, 12:07:14 AM</td></tr><tr><td data-value="My Documents/"><a class="icon dir" href="file:///C:/Users/letth/My%20Documents/">My Documents/</a></td><td class="detailsColumn" data-value="0"></td><td class="detailsColumn" data-value="1729207386">10/17/24, 6:23:06 PM</td></tr><tr><td data-value="NetHood/"><a class="icon dir" href="file:///C:/Users/letth/NetHood/">NetHood/</a></td><td class="detailsColumn" data-value="0"></td><td class="detailsColumn" data-value="1729207386">10/17/24, 6:23:06 PM</td></tr><tr><td data-value="OneDrive/"><a class="icon dir" href="file:///C:/Users/letth/OneDrive/">OneDrive/</a></td><td class="detailsColumn" data-value="0"></td><td class="detailsColumn" data-value="1767556461">1/4/26, 1:54:21 PM</td></tr><tr><td data-value="PrintHood/"><a class="icon dir" href="file:///C:/Users/letth/PrintHood/">PrintHood/</a></td><td class="detailsColumn" data-value="0"></td><td class="detailsColumn" data-value="1729207386">10/17/24, 6:23:06 PM</td></tr><tr><td data-value="PycharmProjects/"><a class="icon dir" href="file:///C:/Users/letth/PycharmProjects/">PycharmProjects/</a></td><td class="detailsColumn" data-value="0"></td><td class="detailsColumn" data-value="1736211326">1/6/25, 6:55:26 PM</td></tr><tr><td data-value="Recent/"><a class="icon dir" href="file:///C:/Users/letth/Recent/">Recent/</a></td><td class="detailsColumn" data-value="0"></td><td class="detailsColumn" data-value="1729207386">10/17/24, 6:23:06 PM</td></tr><tr><td data-value="Saved Games/"><a class="icon dir" href="file:///C:/Users/letth/Saved%20Games/">Saved Games/</a></td><td class="detailsColumn" data-value="0"></td><td class="detailsColumn" data-value="1729228034">10/18/24, 12:07:14 AM</td></tr><tr><td data-value="Searches/"><a class="icon dir" href="file:///C:/Users/letth/Searches/">Searches/</a></td><td class="detailsColumn" data-value="0"></td><td class="detailsColumn" data-value="1729228034">10/18/24, 12:07:14 AM</td></tr><tr><td data-value="SendTo/"><a class="icon dir" href="file:///C:/Users/letth/SendTo/">SendTo/</a></td><td class="detailsColumn" data-value="0"></td><td class="detailsColumn" data-value="1729207386">10/17/24, 6:23:06 PM</td></tr><tr><td data-value="Start Menu/"><a class="icon dir" href="file:///C:/Users/letth/Start%20Menu/">Start Menu/</a></td><td class="detailsColumn" data-value="0"></td><td class="detailsColumn" data-value="1729207386">10/17/24, 6:23:06 PM</td></tr><tr><td data-value="Templates/"><a class="icon dir" href="file:///C:/Users/letth/Templates/">Templates/</a></td><td class="detailsColumn" data-value="0"></td><td class="detailsColumn" data-value="1729207386">10/17/24, 6:23:06 PM</td></tr><tr><td data-value="test/"><a class="icon dir" href="file:///C:/Users/letth/test/">test/</a></td><td class="detailsColumn" data-value="0"></td><td class="detailsColumn" data-value="1656452936">6/28/22, 4:48:56 PM</td></tr><tr><td data-value="Videos/"><a class="icon dir" href="file:///C:/Users/letth/Videos/">Videos/</a></td><td class="detailsColumn" data-value="0"></td><td class="detailsColumn" data-value="1729228034">10/18/24, 12:07:14 AM</td></tr><tr><td data-value="VirtualBox VMs/"><a class="icon dir" href="file:///C:/Users/letth/VirtualBox%20VMs/">VirtualBox VMs/</a></td><td class="detailsColumn" data-value="0"></td><td class="detailsColumn" data-value="1755809197">8/21/25, 3:46:37 PM</td></tr><tr><td data-value="VirtuaOSlBox VMs/"><a class="icon dir" href="file:///C:/Users/letth/VirtuaOSlBox%20VMs/">VirtuaOSlBox VMs/</a></td><td class="detailsColumn" data-value="0"></td><td class="detailsColumn" data-value="1674333887">1/21/23, 2:44:47 PM</td></tr><tr><td data-value=".gitconfig"><a class="icon file" draggable="true" href="file:///C:/Users/letth/.gitconfig">.gitconfig</a></td><td class="detailsColumn" data-value="32">32 B</td><td class="detailsColumn" data-value="1656369712">6/27/22, 5:41:52 PM</td></tr><tr><td data-value=".lesshst"><a class="icon file" draggable="true" href="file:///C:/Users/letth/.lesshst">.lesshst</a></td><td class="detailsColumn" data-value="20">20 B</td><td class="detailsColumn" data-value="1656467308">6/28/22, 8:48:28 PM</td></tr><tr><td data-value=".lmstudio-home-pointer"><a class="icon file" draggable="true" href="file:///C:/Users/letth/.lmstudio-home-pointer">.lmstudio-home-pointer</a></td><td class="detailsColumn" data-value="24">24 B</td><td class="detailsColumn" data-value="1767560433">1/4/26, 3:00:33 PM</td></tr><tr><td data-value="BullseyeCoverageError.txt"><a class="icon file" draggable="true" href="file:///C:/Users/letth/BullseyeCoverageError.txt">BullseyeCoverageError.txt</a></td><td class="detailsColumn" data-value="151">151 B</td><td class="detailsColumn" data-value="1630560919">9/2/21, 12:35:19 AM</td></tr><tr><td data-value="NTUSER.DAT"><a class="icon file" draggable="true" href="file:///C:/Users/letth/NTUSER.DAT">NTUSER.DAT</a></td><td class="detailsColumn" data-value="26476544">25.3 MB</td><td class="detailsColumn" data-value="1767556133">1/4/26, 1:48:53 PM</td></tr><tr><td data-value="ntuser.dat.LOG1"><a class="icon file" draggable="true" href="file:///C:/Users/letth/ntuser.dat.LOG1">ntuser.dat.LOG1</a></td><td class="detailsColumn" data-value="6623232">6.3 MB</td><td class="detailsColumn" data-value="1729207386">10/17/24, 6:23:06 PM</td></tr><tr><td data-value="ntuser.dat.LOG2"><a class="icon file" draggable="true" href="file:///C:/Users/letth/ntuser.dat.LOG2">ntuser.dat.LOG2</a></td><td class="detailsColumn" data-value="5242880">5.0 MB</td><td class="detailsColumn" data-value="1729207386">10/17/24, 6:23:06 PM</td></tr><tr><td data-value="NTUSER.DAT{2ad838bc-efea-11ee-a54d-000d3a94eaa1}.TM.blf"><a class="icon file" draggable="true" href="file:///C:/Users/letth/NTUSER.DAT%7B2ad838bc-efea-11ee-a54d-000d3a94eaa1%7D.TM.blf">NTUSER.DAT{2ad838bc-efea-11ee-a54d-000d3a94eaa1}.TM.blf</a></td><td class="detailsColumn" data-value="65536">64.0 kB</td><td class="detailsColumn" data-value="1729207386">10/17/24, 6:23:06 PM</td></tr><tr><td data-value="NTUSER.DAT{2ad838bc-efea-11ee-a54d-000d3a94eaa1}.TMContainer00000000000000000001.regtrans-ms"><a class="icon file" draggable="true" href="file:///C:/Users/letth/NTUSER.DAT%7B2ad838bc-efea-11ee-a54d-000d3a94eaa1%7D.TMContainer00000000000000000001.regtrans-ms">NTUSER.DAT{2ad838bc-efea-11ee-a54d-000d3a94eaa1}.TMContainer00000000000000000001.regtrans-ms</a></td><td class="detailsColumn" data-value="524288">512 kB</td><td class="detailsColumn" data-value="1729207386">10/17/24, 6:23:06 PM</td></tr><tr><td data-value="NTUSER.DAT{2ad838bc-efea-11ee-a54d-000d3a94eaa1}.TMContainer00000000000000000002.regtrans-ms"><a class="icon file" draggable="true" href="file:///C:/Users/letth/NTUSER.DAT%7B2ad838bc-efea-11ee-a54d-000d3a94eaa1%7D.TMContainer00000000000000000002.regtrans-ms">NTUSER.DAT{2ad838bc-efea-11ee-a54d-000d3a94eaa1}.TMContainer00000000000000000002.regtrans-ms</a></td><td class="detailsColumn" data-value="524288">512 kB</td><td class="detailsColumn" data-value="1729207386">10/17/24, 6:23:06 PM</td></tr><tr><td data-value="ntuser.ini"><a class="icon file" draggable="true" href="file:///C:/Users/letth/ntuser.ini">ntuser.ini</a></td><td class="detailsColumn" data-value="20">20 B</td><td class="detailsColumn" data-value="1729228015">10/18/24, 12:06:55 AM</td></tr></tbody>
+</table>
+
+
+
+
+<script>// Copyright 2012 The Chromium Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+"use strict";var loadTimeData;class LoadTimeData{constructor(){this.data_=null}set data(value){expect(!this.data_,"Re-setting data.");this.data_=value}valueExists(id){return id in this.data_}getValue(id){expect(this.data_,"No data. Did you remember to include strings.js?");const value=this.data_[id];expect(typeof value!=="undefined","Could not find value for "+id);return value}getString(id){const value=this.getValue(id);expectIsType(id,value,"string");return value}getStringF(id,var_args){const value=this.getString(id);if(!value){return""}const args=Array.prototype.slice.call(arguments);args[0]=value;return this.substituteString.apply(this,args)}substituteString(label,var_args){const varArgs=arguments;return label.replace(/\$(.|$|\n)/g,(function(m){expect(m.match(/\$[$1-9]/),"Unescaped $ found in localized string.");return m==="$$"?"$":varArgs[m[1]]}))}getBoolean(id){const value=this.getValue(id);expectIsType(id,value,"boolean");return value}getInteger(id){const value=this.getValue(id);expectIsType(id,value,"number");expect(value===Math.floor(value),"Number isn't integer: "+value);return value}overrideValues(replacements){expect(typeof replacements==="object","Replacements must be a dictionary object.");for(const key in replacements){this.data_[key]=replacements[key]}}}function expect(condition,message){if(!condition){throw new Error("Unexpected condition on "+document.location.href+": "+message)}}function expectIsType(id,value,type){expect(typeof value===type,"["+value+"] ("+id+") is not a "+type)}expect(!loadTimeData,"should only include this file once");loadTimeData=new LoadTimeData;window.loadTimeData=loadTimeData;console.warn("crbug/1173575, non-JS module files deprecated.");</script><script>loadTimeData.data = {"header":"Index of LOCATION","headerDateModified":"Date modified","headerName":"Name","headerSize":"Size","language":"en","parentDirText":"[parent directory]","textdirection":"ltr"};</script><script>start("C:\\Users\\letth\\");</script>
+<script>onHasParentDirectory();</script>
+<script>addRow(".cursor",".cursor",1,0,"0 B",1767115872,"12/30/25, 11:31:12 AM");</script>
+<script>addRow(".lmstudio",".lmstudio",1,0,"0 B",1767560439,"1/4/26, 3:00:39 PM");</script>
+<script>addRow(".ms-ad",".ms-ad",1,0,"0 B",1660013321,"8/8/22, 9:48:41 PM");</script>
+<script>addRow(".VirtualBox",".VirtualBox",1,0,"0 B",1758777759,"9/25/25, 12:22:39 AM");</script>
+<script>addRow(".vscode",".vscode",1,0,"0 B",1673222280,"1/8/23, 5:58:00 PM");</script>
+<script>addRow("3D Objects","3D%20Objects",1,0,"0 B",1631841907,"9/16/21, 8:25:07 PM");</script>
+<script>addRow("AppData","AppData",1,0,"0 B",1729227671,"10/18/24, 12:01:11 AM");</script>
+<script>addRow("Application Data","Application%20Data",1,0,"0 B",1729207386,"10/17/24, 6:23:06 PM");</script>
+<script>addRow("Contacts","Contacts",1,0,"0 B",1729228034,"10/18/24, 12:07:14 AM");</script>
+<script>addRow("Cookies","Cookies",1,0,"0 B",1729207386,"10/17/24, 6:23:06 PM");</script>
+<script>addRow("Creative Cloud Files Personal Account dontowingservices@gmail.com 0BBB246F6438F49B0A495E7F@AdobeID","Creative%20Cloud%20Files%20Personal%20Account%20dontowingservices@gmail.com%200BBB246F6438F49B0A495E7F@AdobeID",1,0,"0 B",1753405777,"7/24/25, 8:09:37 PM");</script>
+<script>addRow("Desktop","Desktop",1,0,"0 B",1729227675,"10/18/24, 12:01:15 AM");</script>
+<script>addRow("Documents","Documents",1,0,"0 B",1622848564,"6/4/21, 6:16:04 PM");</script>
+<script>addRow("don-devops","don-devops",1,0,"0 B",1656446510,"6/28/22, 3:01:50 PM");</script>
+<script>addRow("Downloads","Downloads",1,0,"0 B",1767560248,"1/4/26, 2:57:28 PM");</script>
+<script>addRow("Dropbox","Dropbox",1,0,"0 B",1647129932,"3/12/22, 6:05:32 PM");</script>
+<script>addRow("Favorites","Favorites",1,0,"0 B",1729228034,"10/18/24, 12:07:14 AM");</script>
+<script>addRow("IntelGraphicsProfiles","IntelGraphicsProfiles",1,0,"0 B",1767556139,"1/4/26, 1:48:59 PM");</script>
+<script>addRow("Links","Links",1,0,"0 B",1729228034,"10/18/24, 12:07:14 AM");</script>
+<script>addRow("Local Settings","Local%20Settings",1,0,"0 B",1729207386,"10/17/24, 6:23:06 PM");</script>
+<script>addRow("Music","Music",1,0,"0 B",1729228034,"10/18/24, 12:07:14 AM");</script>
+<script>addRow("My Documents","My%20Documents",1,0,"0 B",1729207386,"10/17/24, 6:23:06 PM");</script>
+<script>addRow("NetHood","NetHood",1,0,"0 B",1729207386,"10/17/24, 6:23:06 PM");</script>
+<script>addRow("OneDrive","OneDrive",1,0,"0 B",1767556461,"1/4/26, 1:54:21 PM");</script>
+<script>addRow("PrintHood","PrintHood",1,0,"0 B",1729207386,"10/17/24, 6:23:06 PM");</script>
+<script>addRow("PycharmProjects","PycharmProjects",1,0,"0 B",1736211326,"1/6/25, 6:55:26 PM");</script>
+<script>addRow("Recent","Recent",1,0,"0 B",1729207386,"10/17/24, 6:23:06 PM");</script>
+<script>addRow("Saved Games","Saved%20Games",1,0,"0 B",1729228034,"10/18/24, 12:07:14 AM");</script>
+<script>addRow("Searches","Searches",1,0,"0 B",1729228034,"10/18/24, 12:07:14 AM");</script>
+<script>addRow("SendTo","SendTo",1,0,"0 B",1729207386,"10/17/24, 6:23:06 PM");</script>
+<script>addRow("Start Menu","Start%20Menu",1,0,"0 B",1729207386,"10/17/24, 6:23:06 PM");</script>
+<script>addRow("Templates","Templates",1,0,"0 B",1729207386,"10/17/24, 6:23:06 PM");</script>
+<script>addRow("test","test",1,0,"0 B",1656452936,"6/28/22, 4:48:56 PM");</script>
+<script>addRow("Videos","Videos",1,0,"0 B",1729228034,"10/18/24, 12:07:14 AM");</script>
+<script>addRow("VirtualBox VMs","VirtualBox%20VMs",1,0,"0 B",1755809197,"8/21/25, 3:46:37 PM");</script>
+<script>addRow("VirtuaOSlBox VMs","VirtuaOSlBox%20VMs",1,0,"0 B",1674333887,"1/21/23, 2:44:47 PM");</script>
+<script>addRow(".gitconfig",".gitconfig",0,32,"32 B",1656369712,"6/27/22, 5:41:52 PM");</script>
+<script>addRow(".lesshst",".lesshst",0,20,"20 B",1656467308,"6/28/22, 8:48:28 PM");</script>
+<script>addRow(".lmstudio-home-pointer",".lmstudio-home-pointer",0,24,"24 B",1767560433,"1/4/26, 3:00:33 PM");</script>
+<script>addRow("BullseyeCoverageError.txt","BullseyeCoverageError.txt",0,151,"151 B",1630560919,"9/2/21, 12:35:19 AM");</script>
+<script>addRow("NTUSER.DAT","NTUSER.DAT",0,26476544,"25.3 MB",1767556133,"1/4/26, 1:48:53 PM");</script>
+<script>addRow("ntuser.dat.LOG1","ntuser.dat.LOG1",0,6623232,"6.3 MB",1729207386,"10/17/24, 6:23:06 PM");</script>
+<script>addRow("ntuser.dat.LOG2","ntuser.dat.LOG2",0,5242880,"5.0 MB",1729207386,"10/17/24, 6:23:06 PM");</script>
+<script>addRow("NTUSER.DAT{2ad838bc-efea-11ee-a54d-000d3a94eaa1}.TM.blf","NTUSER.DAT%7B2ad838bc-efea-11ee-a54d-000d3a94eaa1%7D.TM.blf",0,65536,"64.0 kB",1729207386,"10/17/24, 6:23:06 PM");</script>
+<script>addRow("NTUSER.DAT{2ad838bc-efea-11ee-a54d-000d3a94eaa1}.TMContainer00000000000000000001.regtrans-ms","NTUSER.DAT%7B2ad838bc-efea-11ee-a54d-000d3a94eaa1%7D.TMContainer00000000000000000001.regtrans-ms",0,524288,"512 kB",1729207386,"10/17/24, 6:23:06 PM");</script>
+<script>addRow("NTUSER.DAT{2ad838bc-efea-11ee-a54d-000d3a94eaa1}.TMContainer00000000000000000002.regtrans-ms","NTUSER.DAT%7B2ad838bc-efea-11ee-a54d-000d3a94eaa1%7D.TMContainer00000000000000000002.regtrans-ms",0,524288,"512 kB",1729207386,"10/17/24, 6:23:06 PM");</script>
+<script>addRow("ntuser.ini","ntuser.ini",0,20,"20 B",1729228015,"10/18/24, 12:06:55 AM");</script>
+</body></html>
